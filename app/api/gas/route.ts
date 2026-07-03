@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
-const REQUEST_TIMEOUT_MS = 10000;
+// Leave enough time for an Apps Script cold start and a Sheets write.
+const REQUEST_TIMEOUT_MS = 45000;
 
 async function fetchWithTimeout(url: string, init: RequestInit) {
   const controller = new AbortController();
@@ -12,6 +13,12 @@ async function fetchWithTimeout(url: string, init: RequestInit) {
       ...init,
       signal: controller.signal,
     });
+  } catch (error) {
+    if (error instanceof Error && (error.name === "AbortError" || error.message.toLowerCase().includes("aborted"))) {
+      throw new Error("Apps Script 응답 시간이 초과되었습니다. 잠시 후 다시 확인해 주세요.");
+    }
+
+    throw error;
   } finally {
     clearTimeout(timeout);
   }

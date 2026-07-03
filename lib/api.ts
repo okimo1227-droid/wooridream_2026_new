@@ -1,7 +1,8 @@
 import type { ApiSaveResponse, Member, SavePayload, Settings } from "@/types/portal";
 
 const API_URL = "/api/gas";
-const REQUEST_TIMEOUT_MS = 12000;
+// Apps Script can be slow on its first request after being idle.
+const REQUEST_TIMEOUT_MS = 50000;
 
 const defaultSettings: Settings = {
   noticeImage: "",
